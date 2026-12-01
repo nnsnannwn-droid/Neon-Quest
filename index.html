@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NEON QUEST — 3D игра 1.3</title>
+<title>NEON QUEST — Дом 3D · 1.4</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}
 *{-webkit-tap-highlight-color:transparent}button{outline:none}button:focus-visible{outline:2px solid #8cf5ff;outline-offset:4px}button:active{transform:scale(.96)}
@@ -37,7 +37,7 @@ h1{font-size:clamp(34px,8vw,54px);line-height:1;margin:8px 0 12px;letter-spacing
  <div class="panel" style="text-align:right"><div class="brand">УРОВЕНЬ 01</div><div id="status">Собери кристаллы</div></div>
 </div>
 <div id="actions"><button class="action fullscreen-btn" id="fullscreenBtn" type="button" aria-label="На весь экран" title="На весь экран">⛶</button><button class="action" id="pauseBtn" type="button">Ⅱ ПАУЗА</button><button class="action" id="restartBtn" type="button">↻ ЗАНОВО</button></div>
-<div id="help">WASD / стрелки — движение · Пробел — прыжок · На телефоне — кнопки</div>
+<div id="help">WASD / стрелки — движение · Мышь или свайп — поворот камеры · Пробел — прыжок</div>
 <div id="mobile">
  <div class="pad">
   <button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
@@ -45,11 +45,11 @@ h1{font-size:clamp(34px,8vw,54px);line-height:1;margin:8px 0 12px;letter-spacing
  <button class="jump" data-key=" ">ПРЫЖОК</button>
 </div>
 <div id="overlay"><div class="card">
- <div class="brand">МИССИЯ: НЕОНОВЫЙ ОСТРОВ</div>
+ <div class="brand">3D-ДОМ · СВОБОДНОЕ ИССЛЕДОВАНИЕ</div>
  <h1>NEON<br>QUEST</h1>
- <p>Исследуй светящуюся арену, собери 10 кристаллов и не сталкивайся с патрульными дронами. Камера следует за героем.</p>
+ <p>Исследуй уютный современный дом, управляй человеком, осматривай комнаты и встречай других жителей.</p>
  <button class="btn" id="start">НАЧАТЬ ИГРУ</button>
- <p style="font-size:11px;margin-bottom:0">Совет: двигайся по площадке и следи за красными дронами.</p>
+ <p style="font-size:11px;margin-bottom:0">Потяни мышью или пальцем по экрану, чтобы осмотреть дом.</p>
  </div></div>
 <script>
 (()=>{
@@ -95,29 +95,40 @@ function boot(){
 const mount=document.getElementById('game'), overlay=document.getElementById('overlay'), scoreEl=document.getElementById('score'), statusEl=document.getElementById('status');
 const loader=document.getElementById('loader'),loadfill=document.getElementById('loadfill'),loadcaption=document.getElementById('loadcaption');
 let loadProgress=0;const loadTimer=setInterval(()=>{loadProgress=Math.min(100,loadProgress+Math.random()*17+7);loadfill.style.width=loadProgress+'%';if(loadProgress>45)loadcaption.textContent='СОЗДАНИЕ НЕОНОВОЙ АРЕНЫ';if(loadProgress>=100){clearInterval(loadTimer);setTimeout(()=>loader.classList.add('done'),350)}},180);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x050816);scene.fog=new THREE.Fog(0x050816,18,55);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);camera.position.set(0,8,12);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9bdcff,0x15132c,1.35));
-const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-5,12,7);sun.castShadow=true;scene.add(sun);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(42,42),new THREE.MeshStandardMaterial({color:0x101b35,roughness:.8,metalness:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(42,42,0x277c9c,0x18304e);grid.position.y=.012;scene.add(grid);
-const mat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:1,roughness:.35,metalness:.25});
-const wallMat=mat(0x263e68,0x07152b);
-for(let i=0;i<4;i++){let w=new THREE.Mesh(new THREE.BoxGeometry(i%2?42:.6,1.5,i%2?.6:42),wallMat);w.position.set(0,.75,i===0?-21:i===1?21:0);if(i>1)w.position.x=i===2?-21:21;w.castShadow=true;scene.add(w)}
-for(let i=0;i<16;i++){const a=i*Math.PI/8,r=15;const p=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,8),mat(0x236b91,0x087ca5));p.position.set(Math.cos(a)*r,1.1,Math.sin(a)*r);scene.add(p)}
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.75,5,10),mat(0x63eaff,0x087caa));body.position.y=.95;body.castShadow=true;player.add(body);
-const visor=new THREE.Mesh(new THREE.BoxGeometry(.52,.18,.12),mat(0xeaffff,0x7ceeff));visor.position.set(0,1.18,-.39);player.add(visor);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,32),mat(0x7af4ff,0x35dfff));ring.rotation.x=Math.PI/2;ring.position.y=.12;player.add(ring);
-player.position.set(0,0,0);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7e8);scene.fog=new THREE.Fog(0xc8d7df,30,75);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f3ff,0x806a58,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-8,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(color,emissive=0x000000,roughness=.72)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.3,roughness,metalness:0});
+const wallMat=mat(0xe7dfd3),trimMat=mat(0x9b8067),woodMat=mat(0x70472f);
+const wood=document.createElement('canvas');wood.width=1024;wood.height=1024;const ctx=wood.getContext('2d');ctx.fillStyle='#70472f';ctx.fillRect(0,0,1024,1024);
+const shades=['#805638','#966744','#71472f','#895b3b','#a0714d'];
+for(let r=0;r<16;r++)for(let c=0;c<4;c++){let x=c*256+(r%2)*128,y=r*64;ctx.fillStyle=shades[(r+c)%5];ctx.fillRect(x+2,y+2,252,60);for(let n=0;n<16;n++){let gy=y+Math.random()*58;ctx.strokeStyle=n%3?'#3d281d44':'#d6a47744';ctx.lineWidth=1+Math.random()*1.5;ctx.beginPath();ctx.moveTo(x+5,gy);ctx.bezierCurveTo(x+70,gy-4,x+170,gy+4,x+250,gy);ctx.stroke()}ctx.strokeStyle='#3c261b99';ctx.strokeRect(x+2,y+2,252,60)}
+const woodTex=new THREE.CanvasTexture(wood);woodTex.colorSpace=THREE.SRGBColorSpace;woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(2,2);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(42,42),new THREE.MeshStandardMaterial({map:woodTex,roughness:.58}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+function addWall(w,h,d,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o)}
+addWall(42,8,.35,0,4,-21);addWall(42,8,.35,0,4,21);addWall(.35,8,42,-21,4,0);addWall(.35,8,42,21,4,0);
+for(const [w,d,x,z] of [[42,.18,0,-20.78],[42,.18,0,20.78],[.18,42,-20.78,0],[.18,42,20.78,0]]){let b=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),trimMat);b.position.set(x,.12,z);scene.add(b)}
+// Большие окна, дневной свет и домашняя мебель
+const sky=new THREE.MeshBasicMaterial({color:0x8bc5ef});
+for(const [x,z,rot] of [[-8,-20.78,0],[8,-20.78,0],[-20.78,0,Math.PI/2],[20.78,0,Math.PI/2]]){let win=new THREE.Mesh(new THREE.PlaneGeometry(5,3.2),sky);win.position.set(x,4.7,z);win.rotation.y=rot;scene.add(win);let glass=new THREE.Mesh(new THREE.PlaneGeometry(4.7,2.9),new THREE.MeshStandardMaterial({color:0xb8e0f7,transparent:true,opacity:.2,roughness:.1}));glass.position.set(x,4.7,z+(rot?-.02:.02));glass.rotation.y=rot;scene.add(glass);let frame=new THREE.Mesh(new THREE.BoxGeometry(rot?3.2:.12,3.2,rot?.12:3.2),trimMat);frame.position.set(x,4.7,z);scene.add(frame)}
+const rug=new THREE.Mesh(new THREE.BoxGeometry(9,.04,6),mat(0x9b7962));rug.position.set(-2,.03,-2);scene.add(rug);
+const sofa=new THREE.Group();scene.add(sofa);let sb=new THREE.Mesh(new THREE.BoxGeometry(6,.65,1.7),mat(0x667b83));sb.position.set(0,.55,-13);sofa.add(sb);let back=new THREE.Mesh(new THREE.BoxGeometry(6,1.25,.45),mat(0x718992));back.position.set(0,1.35,-13.65);sofa.add(back);
+const table=new THREE.Mesh(new THREE.BoxGeometry(3,.18,1.7),woodMat);table.position.set(-2,.8,-5);scene.add(table);
+for(const x of [-3.25,-.75])for(const z of [-5.6,-4.4]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.8,.13),woodMat);leg.position.set(x,.4,z);scene.add(leg)}
+const cabinet=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,.8),woodMat);cabinet.position.set(14,1.2,-17);scene.add(cabinet);
+const lamp=new THREE.PointLight(0xffe2b2,65,28);lamp.position.set(0,6.8,0);scene.add(lamp);
+function makePerson(shirtColor=0x416f9d,pantsColor=0x303b4b,skinColor=0xd5a17e){const g=new THREE.Group(),skin=mat(skinColor),shirt=mat(shirtColor),pants=mat(pantsColor),shoe=mat(0x292522),hair=mat(0x34251e);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,4,8),shirt);torso.position.y=1.18;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=1.9;g.add(head);const cap=new THREE.Mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.52),hair);cap.position.y=2;g.add(cap);const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,6),shirt),armR=armL.clone();armL.position.set(-.43,1.2,0);armR.position.set(.43,1.2,0);g.add(armL,armR);const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,6),pants),legR=legL.clone();legL.position.set(-.17,.48,0);legR.position.set(.17,.48,0);g.add(legL,legR);const footL=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.38),shoe),footR=footL.clone();footL.position.set(-.17,.12,-.08);footR.position.set(.17,.12,-.08);g.add(footL,footR);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData={armL,armR,legL,legR,torso};return g}
+const player=makePerson(0x416f9d,0x303b4b,0xd5a17e);scene.add(player);player.position.set(0,0,0);const body=player.userData.torso;
 const crystals=[];const crystalGeo=new THREE.OctahedronGeometry(.48);
 for(let i=0;i<10;i++){let a=i*2.399,r=5+(i%3)*2.5;let c=new THREE.Mesh(crystalGeo,mat(0x8b7dff,0x6a48ff));c.position.set(Math.cos(a)*r,.95,Math.sin(a)*r);c.castShadow=true;scene.add(c);crystals.push(c)}
-const drones=[];for(let i=0;i<4;i++){let d=new THREE.Group();let core=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),mat(0xff466e,0x9d092f));d.add(core);let halo=new THREE.Mesh(new THREE.TorusGeometry(.8,.07,8,24),mat(0xff8a9e,0xff174f));halo.rotation.x=Math.PI/2;d.add(halo);d.position.set((i-1.5)*5,.9,(i%2?7:-7));scene.add(d);drones.push({mesh:d,phase:i*1.7,home:d.position.clone()})}
-let score=0,playing=false,paused=false,vy=0,onGround=true,elapsed=0;const keys={};const speed=7.2;
+const people=[],outfits=[0x9b6754,0x647d5b,0x806a9d,0xb28a4f,0x477f83,0x9a5969];
+for(let i=0;i<6;i++){const p=makePerson(outfits[i],i%2?0x343b48:0x514333,[0xd3a07d,0x8f6046,0xe0b28f][i%3]);p.position.set((i-2.5)*4,0,i%2?8:-9);p.rotation.y=Math.random()*6.28;scene.add(p);people.push({mesh:p,phase:i*1.3,home:p.position.clone()})}
+let score=0,playing=false,paused=false,vy=0,onGround=true,elapsed=0;const keys={};const speed=5.2;let cameraYaw=0,cameraPitch=.22,dragging=false,lastPX=0,lastPY=0;renderer.domElement.style.touchAction="none";renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastPX=e.clientX;lastPY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPX)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPY)*.004,-.18,.85);lastPX=e.clientX;lastPY=e.clientY});const stopDrag=()=>dragging=false;renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",stopDrag);
 addEventListener('keydown',e=>{keys[e.key]=true;keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}});addEventListener('keyup',e=>{keys[e.key]=false;keys[e.code]=false});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;if(k===' ')jump();b.setPointerCapture?.(e.pointerId)};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
-function jump(){if(playing&&onGround){vy=8.5;onGround=false}}
+function jump(){if(playing&&onGround){vy=7.2;onGround=false}}
 const fullscreenBtn=document.getElementById('fullscreenBtn');
 function syncFullscreenButton(){
  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -146,18 +157,18 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
 document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 document.getElementById('start').onclick=()=>{overlay.style.display='none';playing=true;paused=false;document.getElementById('pauseBtn').textContent='Ⅱ ПАУЗА'};
 document.getElementById('pauseBtn').addEventListener('click',()=>{if(!playing&&!paused)return;paused=!paused;playing=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ ПРОДОЛЖИТЬ':'Ⅱ ПАУЗА';if(paused){overlay.style.display='grid';overlay.querySelector('h1').textContent='ПАУЗА';overlay.querySelector('.card p').textContent='Игра остановлена. Нажми «Продолжить», чтобы вернуться на арену.';document.getElementById('start').textContent='ПРОДОЛЖИТЬ';document.getElementById('start').onclick=()=>{overlay.style.display='none';paused=false;playing=true;document.getElementById('pauseBtn').textContent='Ⅱ ПАУЗА'}}});
-document.getElementById('restartBtn').addEventListener('click',()=>{reset();playing=false;paused=false;overlay.style.display='grid';overlay.querySelector('h1').innerHTML='NEON<br>QUEST';overlay.querySelector('.card p').textContent='Исследуй светящуюся арену, собери 10 кристаллов и не сталкивайся с патрульными дронами.';document.getElementById('start').textContent='НАЧАТЬ ИГРУ';document.getElementById('start').onclick=()=>{overlay.style.display='none';playing=true};document.getElementById('pauseBtn').textContent='Ⅱ ПАУЗА'});
-function reset(){score=0;scoreEl.textContent='0';statusEl.textContent='Собери кристаллы';player.position.set(0,0,0);crystals.forEach(c=>c.visible=true);drones.forEach((d,i)=>d.mesh.position.copy(d.home))}
+document.getElementById('restartBtn').addEventListener('click',()=>{reset();playing=false;paused=false;overlay.style.display='grid';overlay.querySelector('h1').innerHTML='NEON<br>QUEST';overlay.querySelector('.card p').textContent='Исследуй светящуюся арену, собери 10 кристаллов и встречай других жителей.';document.getElementById('start').textContent='НАЧАТЬ ИГРУ';document.getElementById('start').onclick=()=>{overlay.style.display='none';playing=true};document.getElementById('pauseBtn').textContent='Ⅱ ПАУЗА'});
+function reset(){score=0;scoreEl.textContent='0';statusEl.textContent='Собери кристаллы';player.position.set(0,0,0);crystals.forEach(c=>c.visible=true);people.forEach(d=>d.mesh.position.copy(d.home))}
 function animate(t){requestAnimationFrame(animate);const dt=Math.min(.035,(t-(animate.last||t))/1000);animate.last=t;elapsed+=dt;
 if(playing){
  let x=0,z=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)z--;if(keys.KeyS||keys.ArrowDown)z++;
- const len=Math.hypot(x,z)||1;x/=len;z/=len;player.position.x+=x*speed*dt;player.position.z+=z*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-19.5,19.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-19.5,19.5);
- if(x||z){player.rotation.y=Math.atan2(x,z);body.rotation.z=Math.sin(elapsed*13)*.045}
+ const len=Math.hypot(x,z)||1;x/=len;z/=len;const fx=Math.sin(cameraYaw),fz=-Math.cos(cameraYaw),rx=Math.cos(cameraYaw),rz=Math.sin(cameraYaw),mx=rx*x+fx*(-z),mz=rz*x+fz*(-z);player.position.x+=mx*speed*dt;player.position.z+=mz*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-19.2,19.2);player.position.z=THREE.MathUtils.clamp(player.position.z,-19.2,19.2);if(x||z){player.rotation.y=Math.atan2(mx,mz);const swing=Math.sin(elapsed*9)*.55;player.userData.armL.rotation.x=swing;player.userData.armR.rotation.x=-swing;player.userData.legL.rotation.x=-swing;player.userData.legR.rotation.x=swing}else{player.userData.armL.rotation.x*=.8;player.userData.armR.rotation.x*=.8;player.userData.legL.rotation.x*=.8;player.userData.legR.rotation.x*=.8}
  vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
  crystals.forEach(c=>{if(c.visible){c.rotation.y+=dt*1.7;c.position.y=.95+Math.sin(elapsed*2+c.position.x)*.18;if(c.position.distanceTo(new THREE.Vector3(player.position.x,1,player.position.z))<1.25){c.visible=false;score++;scoreEl.textContent=score;if(score===10){statusEl.textContent='Победа! 🎉';playing=false;overlay.style.display='grid';overlay.querySelector('h1').innerHTML='ПОБЕДА!';overlay.querySelector('.card p').textContent='Ты собрал все 10 кристаллов. Отличная работа!';document.getElementById('start').textContent='ИГРАТЬ СНОВА';document.getElementById('start').onclick=()=>{reset();overlay.style.display='none';playing=true;overlay.querySelector('h1').innerHTML='NEON<br>QUEST';document.getElementById('start').textContent='НАЧАТЬ ИГРУ'}}}}});
- drones.forEach((d,i)=>{d.mesh.position.x=d.home.x+Math.sin(elapsed*.8+d.phase)*4;d.mesh.position.z=d.home.z+Math.cos(elapsed*.65+d.phase)*3;d.mesh.rotation.y+=dt*1.5;d.mesh.position.y=.9+Math.sin(elapsed*2+i)*.22;if(d.mesh.position.distanceTo(new THREE.Vector3(player.position.x,.9,player.position.z))<1.15){statusEl.textContent='Дрон коснулся тебя — попробуй ещё раз';playing=false;overlay.style.display='grid';overlay.querySelector('h1').textContent='ПОПРОБУЙ ЕЩЁ';overlay.querySelector('.card p').textContent='Не сдавайся! Обойди дронов и собери все кристаллы.';document.getElementById('start').textContent='ПОВТОРИТЬ';document.getElementById('start').onclick=()=>{reset();overlay.style.display='none';playing=true;overlay.querySelector('h1').innerHTML='NEON<br>QUEST';overlay.querySelector('.card p').textContent='Исследуй светящуюся арену, собери 10 кристаллов и не сталкивайся с патрульными дронами.';document.getElementById('start').textContent='НАЧАТЬ ИГРУ'}}});
+ people.forEach((p,i)=>{const q=p.mesh;q.position.x=p.home.x+Math.sin(elapsed*.35+p.phase)*2.2;q.position.z=p.home.z+Math.cos(elapsed*.3+p.phase)*1.8;q.rotation.y=Math.sin(elapsed*.25+p.phase)*.7;const walk=Math.sin(elapsed*2.5+p.phase)*.12;q.userData.armL.rotation.x=walk;q.userData.armR.rotation.x=-walk;q.userData.legL.rotation.x=-walk;q.userData.legR.rotation.x=walk});
+
 }
-const camTarget=new THREE.Vector3(player.position.x,2.1,player.position.z+7.5);camera.position.lerp(camTarget,.075);camera.lookAt(player.position.x,1,player.position.z);
+const dist=7.2,horiz=Math.cos(cameraPitch)*dist;const camTarget=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*horiz,2+Math.sin(cameraPitch)*dist,player.position.z+Math.cos(cameraYaw)*horiz);camera.position.lerp(camTarget,.12);camera.lookAt(player.position.x,1.05,player.position.z);
 renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false)});

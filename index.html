@@ -6,7 +6,7 @@
 <title>NEON QUEST — Дом 3D · 1.4</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}
-*{-webkit-tap-highlight-color:transparent}button{outline:none}button:focus-visible{outline:2px solid #8cf5ff;outline-offset:4px}button:active{transform:scale(.96)}
+*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body,canvas,button,#hud,#mobile,#actions,#help{-webkit-user-select:none;user-select:none}button{outline:none}button,.pad,.jump{touch-action:none}::selection{background:transparent;color:inherit}::-moz-selection{background:transparent;color:inherit}button:focus-visible{outline:2px solid #8cf5ff;outline-offset:4px}button:active{transform:scale(.96)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050816;color:#fff}
 #game{position:fixed;inset:0}canvas{display:block;animation:sceneIn 1.2s ease both}@keyframes sceneIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#142c55,#030611 70%);transition:opacity .8s,visibility .8s}#loader.done{opacity:0;visibility:hidden}.loadbox{text-align:center;width:min(360px,82vw)}.loadlogo{font-size:clamp(34px,10vw,58px);font-weight:1000;letter-spacing:5px;background:linear-gradient(90deg,#fff,#65edff,#b69aff);background-clip:text;color:transparent;animation:logoPulse 1.8s ease-in-out infinite alternate}.loadorb{width:74px;height:74px;border:2px solid #ffffff20;border-top-color:#6af0ff;border-right-color:#a88cff;border-radius:50%;margin:24px auto;animation:spin 1s linear infinite;box-shadow:0 0 30px #57dfff55}.loadtrack{height:5px;border-radius:10px;background:#ffffff18;overflow:hidden;margin-top:18px}.loadfill{height:100%;width:0;background:linear-gradient(90deg,#5deaff,#a58cff);box-shadow:0 0 16px #6cecff;transition:width .25s}.loadcaption{color:#a9c8e8;font-size:11px;letter-spacing:3px;margin-top:12px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes logoPulse{to{text-shadow:0 0 28px #62eaff88;filter:brightness(1.3)}}
@@ -118,14 +118,64 @@ const sofa=new THREE.Group();scene.add(sofa);let sb=new THREE.Mesh(new THREE.Box
 const table=new THREE.Mesh(new THREE.BoxGeometry(3,.18,1.7),woodMat);table.position.set(-2,.8,-5);scene.add(table);
 for(const x of [-3.25,-.75])for(const z of [-5.6,-4.4]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.8,.13),woodMat);leg.position.set(x,.4,z);scene.add(leg)}
 const cabinet=new THREE.Mesh(new THREE.BoxGeometry(4,2.4,.8),woodMat);cabinet.position.set(14,1.2,-17);scene.add(cabinet);
+// Домашний декор: картины, настенные часы, книжный шкаф и книги
+const frameMat=mat(0x6a432d),canvasMat=mat(0xe4d1ad),leafMat=mat(0x426b48),potMat=mat(0x9b6148);
+function wallArt(x,y,z,rot,color){const frame=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.55,.12),frameMat);frame.position.set(x,y,z);frame.rotation.y=rot;scene.add(frame);const art=new THREE.Mesh(new THREE.BoxGeometry(1.95,1.3,.035),mat(color));art.position.set(x,y,z+(rot?-.08:.08));art.rotation.y=rot;scene.add(art);const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.95,.08,.04),mat(0xe8c99a));stripe.position.set(x,y-.35,z+(rot?-.11:.11));stripe.rotation.y=rot;scene.add(stripe)}
+wallArt(-13,4.7,-20.72,0,0x718b83);wallArt(0,4.7,-20.72,0,0x8c9ca2);wallArt(13,4.7,-20.72,0,0x9c806d);wallArt(20.72,4.7,-8,Math.PI/2,0x788b9a);wallArt(-20.72,4.7,8,Math.PI/2,0x9a8b71);
+const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.09,32),mat(0xeee4d0));clockFace.rotation.x=Math.PI/2;clockFace.position.set(17,6.1,-20.72);scene.add(clockFace);
+const clockRim=new THREE.Mesh(new THREE.TorusGeometry(.64,.06,8,32),frameMat);clockRim.position.set(17,6.1,-20.65);scene.add(clockRim);
+const bookshelf=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,.65),frameMat);bookshelf.position.set(-16,1.6,-17);scene.add(bookshelf);
+for(let y=.45;y<3.1;y+=.8){const shelf=new THREE.Mesh(new THREE.BoxGeometry(3.05,.09,.72),trimMat);shelf.position.set(-16,y,-16.62);scene.add(shelf);for(let i=0;i<7;i++){const book=new THREE.Mesh(new THREE.BoxGeometry(.24,.48+(i%3)*.1,.42),mat([0x8b4639,0x435f68,0xb08a4d,0x64734e,0x725b82][(i+Math.floor(y))%5]));book.position.set(-17.25+i*.42,y+.27,-16.65);scene.add(book)}}
+function plant(x,z,scale=1){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28*scale,.2*scale,.48*scale,16),potMat);pot.position.set(x,.24*scale,z);scene.add(pot);const soil=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.22*scale,.035*scale,16),mat(0x3c2c20));soil.position.set(x,.49*scale,z);scene.add(soil);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.18*scale,12,8),leafMat);leaf.scale.set(.65,1.9,.55);const a=i*Math.PI*2/7;leaf.position.set(x+Math.cos(a)*.25*scale,.8*scale+Math.sin(i*2)*.12*scale,z+Math.sin(a)*.25*scale);leaf.rotation.z=Math.cos(a)*.55;scene.add(leaf)}const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035*scale,.05*scale,.8*scale,8),mat(0x49613b));stem.position.set(x,.82*scale,z);scene.add(stem)}
+plant(-18,-18,1.5);plant(18,-18,1.4);plant(-18,17,1.4);plant(18,17,1.5);plant(5,-11,1.1);
+// Шторы по бокам окон и мягкие торшеры
+for(const [x,z] of [[-10.7,-20.65],[-5.3,-20.65],[5.3,-20.65],[10.7,-20.65]]){const curtain=new THREE.Mesh(new THREE.BoxGeometry(.55,3.7,.18),mat(0x9aa9a5));curtain.position.set(x,4.65,z);scene.add(curtain)}
+function floorLamp(x,z){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.1,10),metal);pole.position.set(x,1.05,z);scene.add(pole);const base=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,16),frameMat);base.position.set(x,.06,z);scene.add(base);const shade=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,.42,16,1,true),mat(0xe8d8b8));shade.position.set(x,2.12,z);scene.add(shade);const glow=new THREE.PointLight(0xffd69a,18,8);glow.position.set(x,2,z);scene.add(glow)}
+floorLamp(4,-11);floorLamp(-8,5);
+// Декоративные подушки и небольшой сервировочный предмет на столе
+for(let i=0;i<3;i++){const pillow=new THREE.Mesh(new THREE.BoxGeometry(1.05,.22,.85),mat([0xc28b69,0x718c8a,0xd0b18a][i]));pillow.position.set(-1.9+i*1.9,1.03,-13);scene.add(pillow)}
+const vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.48,16),mat(0x8d9e9c));vase.position.set(-2,.13+0.9,-5);scene.add(vase);
+const ceilingLight=new THREE.PointLight(0xffe6c1,85,32);ceilingLight.position.set(0,6.8,0);scene.add(ceilingLight);
+const ceilingShade=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),mat(0xffedce,0xffd9a1));ceilingShade.position.set(0,7.35,0);scene.add(ceilingShade);
 const lamp=new THREE.PointLight(0xffe2b2,65,28);lamp.position.set(0,6.8,0);scene.add(lamp);
-function makePerson(shirtColor=0x416f9d,pantsColor=0x303b4b,skinColor=0xd5a17e){const g=new THREE.Group(),skin=mat(skinColor),shirt=mat(shirtColor),pants=mat(pantsColor),shoe=mat(0x292522),hair=mat(0x34251e);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,4,8),shirt);torso.position.y=1.18;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=1.9;g.add(head);const cap=new THREE.Mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.52),hair);cap.position.y=2;g.add(cap);const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,6),shirt),armR=armL.clone();armL.position.set(-.43,1.2,0);armR.position.set(.43,1.2,0);g.add(armL,armR);const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,6),pants),legR=legL.clone();legL.position.set(-.17,.48,0);legR.position.set(.17,.48,0);g.add(legL,legR);const footL=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.38),shoe),footR=footL.clone();footL.position.set(-.17,.12,-.08);footR.position.set(.17,.12,-.08);g.add(footL,footR);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData={armL,armR,legL,legR,torso};return g}
+function makePerson(shirtColor=0x416f9d,pantsColor=0x303b4b,skinColor=0xd5a17e){
+ const g=new THREE.Group(),skin=mat(skinColor),shirt=mat(shirtColor),pants=mat(pantsColor),shoe=mat(0x292522),hair=mat(0x34251e),white=mat(0xf4eee4),iris=mat(0x493a2e),detail=mat(0x26303a),sole=mat(0x171717),belt=mat(0x29231f),metal=mat(0xb7a17b);
+ const mesh=(geo,m,x,y,z,group=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o};
+ // Torso, neck and layered shirt
+ const torso=mesh(new THREE.CapsuleGeometry(.34,.62,8,16),shirt,0,1.18,0);
+ mesh(new THREE.CylinderGeometry(.105,.12,.19,12),skin,0,1.69,0);
+ const collar=mesh(new THREE.CylinderGeometry(.12,.17,.12,12),white,0,1.53,0);
+ const seam=mesh(new THREE.BoxGeometry(.025,.55,.012),detail,0,1.2,-.337);
+ // Face with ears, nose, eyes, brows and mouth
+ const head=mesh(new THREE.SphereGeometry(.255,24,20),skin,0,1.94,0);
+ mesh(new THREE.SphereGeometry(.09,14,10),skin,-.25,1.94,0);mesh(new THREE.SphereGeometry(.09,14,10),skin,.25,1.94,0);
+ mesh(new THREE.SphereGeometry(.052,12,10),skin,0,1.91,-.247);
+ for(const x of [-.092,.092]){mesh(new THREE.SphereGeometry(.043,12,10),white,x,1.98,-.226);mesh(new THREE.SphereGeometry(.021,10,8),iris,x,1.98,-.263);mesh(new THREE.SphereGeometry(.009,8,8),detail,x,1.98,-.28);mesh(new THREE.BoxGeometry(.09,.018,.025),hair,x,2.045,-.225)}
+ const mouth=mesh(new THREE.BoxGeometry(.075,.012,.014),mat(0x70443c),0,1.85,-.251);
+ // Hair cap and side locks
+ const cap=mesh(new THREE.SphereGeometry(.263,24,16,0,Math.PI*2,0,Math.PI*.55),hair,0,2.035,0);
+ mesh(new THREE.BoxGeometry(.13,.25,.18),hair,-.22,1.92,.015);mesh(new THREE.BoxGeometry(.13,.25,.18),hair,.22,1.92,.015);
+ // Arms with sleeves, forearms and hands
+ const armL=mesh(new THREE.CapsuleGeometry(.105,.34,6,12),shirt,-.43,1.25,0),armR=mesh(new THREE.CapsuleGeometry(.105,.34,6,12),shirt,.43,1.25,0);
+ mesh(new THREE.CapsuleGeometry(.075,.23,5,10),skin,-.43,.98,0);mesh(new THREE.CapsuleGeometry(.075,.23,5,10),skin,.43,.98,0);
+ mesh(new THREE.SphereGeometry(.085,12,10),skin,-.43,.84,-.015);mesh(new THREE.SphereGeometry(.085,12,10),skin,.43,.84,-.015);
+ // Trousers, articulated legs, cuffs and detailed shoes
+ const legL=mesh(new THREE.CapsuleGeometry(.14,.52,6,12),pants,-.17,.48,0),legR=mesh(new THREE.CapsuleGeometry(.14,.52,6,12),pants,.17,.48,0);
+ mesh(new THREE.CylinderGeometry(.145,.145,.07,12),detail,-.17,.17,0);mesh(new THREE.CylinderGeometry(.145,.145,.07,12),detail,.17,.17,0);
+ for(const x of [-.17,.17]){mesh(new THREE.BoxGeometry(.24,.16,.43),shoe,x,.105,-.095);mesh(new THREE.BoxGeometry(.245,.035,.44),sole,x,.025,-.095);mesh(new THREE.BoxGeometry(.12,.018,.2),metal,x,.19,-.1)}
+ // Shirt pocket, buttons, belt and buckle
+ mesh(new THREE.BoxGeometry(.15,.16,.025),mat(0xffffff,0,.9),-.19,1.31,-.327);
+ for(let y=1.38;y>1.08;y-=.1)mesh(new THREE.SphereGeometry(.018,8,8),metal,.02,y,-.35);
+ mesh(new THREE.BoxGeometry(.65,.09,.04),belt,0,.78,-.01);mesh(new THREE.BoxGeometry(.09,.07,.025),metal,0,.78,-.04);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ g.userData={armL,armR,legL,legR,torso,head};return g
+}
 const player=makePerson(0x416f9d,0x303b4b,0xd5a17e);scene.add(player);player.position.set(0,0,0);const body=player.userData.torso;
 const crystals=[];const crystalGeo=new THREE.BoxGeometry(.42,.42,.42);
 for(let i=0;i<10;i++){let a=i*2.399,r=5+(i%3)*2.5;let c=new THREE.Mesh(crystalGeo,mat(0xc99a50,0x6b3b0a,.42));c.position.set(Math.cos(a)*r,.32,Math.sin(a)*r);c.castShadow=true;scene.add(c);crystals.push(c)}
 const people=[],outfits=[0x9b6754,0x647d5b,0x806a9d,0xb28a4f,0x477f83,0x9a5969];
 for(let i=0;i<6;i++){const p=makePerson(outfits[i],i%2?0x343b48:0x514333,[0xd3a07d,0x8f6046,0xe0b28f][i%3]);p.position.set((i-2.5)*4,0,i%2?8:-9);p.rotation.y=Math.random()*6.28;scene.add(p);people.push({mesh:p,phase:i*1.3,home:p.position.clone()})}
-let score=0,playing=false,paused=false,vy=0,onGround=true,elapsed=0;const keys={};const speed=5.2;let cameraYaw=0,cameraPitch=.22,dragging=false,lastPX=0,lastPY=0;renderer.domElement.style.touchAction="none";renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastPX=e.clientX;lastPY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPX)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPY)*.004,-.18,.85);lastPX=e.clientX;lastPY=e.clientY});const stopDrag=()=>dragging=false;renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",stopDrag);
+let score=0,playing=false,paused=false,vy=0,onGround=true,elapsed=0;const keys={};const speed=5.2;let cameraYaw=0,cameraPitch=.22,dragging=false,lastPX=0,lastPY=0;renderer.domElement.style.touchAction="none";renderer.domElement.style.userSelect="none";renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("selectstart",e=>e.preventDefault());document.addEventListener("dragstart",e=>e.preventDefault());renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastPX=e.clientX;lastPY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPX)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPY)*.004,-.18,.85);lastPX=e.clientX;lastPY=e.clientY});const stopDrag=()=>dragging=false;renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",stopDrag);
 addEventListener('keydown',e=>{keys[e.key]=true;keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}});addEventListener('keyup',e=>{keys[e.key]=false;keys[e.code]=false});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;if(k===' ')jump();b.setPointerCapture?.(e.pointerId)};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 function jump(){if(playing&&onGround){vy=7.2;onGround=false}}

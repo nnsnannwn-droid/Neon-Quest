@@ -101,6 +101,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0xe4f3ff,0x806a58,2));
 const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-8,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,emissive=0x000000,roughness=.72)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.3,roughness,metalness:0});
+// Built-in ellipsoid substitute: CapsuleGeometry is not part of the core CDN build.
+const capsule=(radius,length)=>{const g=new THREE.SphereGeometry(radius,16,12);g.scale(1,(length+2*radius)/(2*radius),1);return g;};
 const wallMat=mat(0xe7dfd3),trimMat=mat(0x9b8067),woodMat=mat(0x70472f);
 const wood=document.createElement('canvas');wood.width=1024;wood.height=1024;const ctx=wood.getContext('2d');ctx.fillStyle='#70472f';ctx.fillRect(0,0,1024,1024);
 const shades=['#805638','#966744','#71472f','#895b3b','#a0714d'];
